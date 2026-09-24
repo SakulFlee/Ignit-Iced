@@ -1,0 +1,42 @@
+name: Check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container:
+      image: forgejo.sakul-flee.de/sakulflee/orbital-ci-build-image:latest
+    steps:
+      # This fork's root manifest inherits workspace metadata and dependency
+      # versions from the Orbital root workspace, so a standalone checkout
+      # cannot resolve without it. Check out into Crates/orbital-iced and
+      # scaffold the workspace root above it.
+      - uses: https://code.forgejo.org/actions/checkout@v6
+        with:
+          path: Crates/orbital-iced
+      - name: Scaffold Orbital workspace root
+        run: |
+          curl -fsSL https://forgejo.sakul-flee.de/SakulFlee/Orbital/raw/branch/main/Cargo.toml -o Cargo.toml
+          sed -i 's|^members = .*|members = ["Crates/orbital-iced", "Crates/ci-shim"]|' Cargo.toml
+          grep -qF 'members = ["Crates/orbital-iced", "Crates/ci-shim"]' Cargo.toml
+          mkdir -p Crates/ci-shim/src
+          cat > Crates/ci-shim/Cargo.toml <<'EOF'
+          [package]
+          name = "ci-android-shim"
+          version = "0.0.0"
+          edition = "2021"
+          publish = false
+
+          # CI-only: enables winit's Android backend for feature unification
+          # when checking iced_winit for aarch64-linux-android. Target-gated
+          # so it contributes nothing on other platforms.
+          [target.'cfg(target_os = "android")'.dependencies]
+          winit = { workspace = true, features = ["android-native-activity"] }
+          EOF
+          echo '//! CI-only workspace member. See Cargo.toml.' > Crates/ci-shim/src/lib.rs
+      - name: Check (host)
+        run: cargo check
+      - name: Check (mobile targets)
+        run: |
+          rustup target add aarch64-linux-android aarch64-apple-ios
+          cargo check --target aarch64-linux-android -p iced_core -p iced_widget -p iced_runtime -p iced_graphics -p iced_wgpu -p iced_winit -p ci-android-shim --no-default-features --features iced_widget/wgpu,iced_graphics/fira-sans
+          cargo check --target aarch64-apple-ios -p iced_core -p iced_widget -p iced_runtime -p iced_graphics -p iced_wgpu -p iced_winit --no-default-features --features iced_widget/wgpu,iced_graphics/fira-sans
