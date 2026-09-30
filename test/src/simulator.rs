@@ -292,9 +292,20 @@ impl Snapshot {
         let path = self.path(path, "sha256");
 
         let hash = {
+            use std::fmt::Write as _;
+
             let mut hasher = Sha256::new();
             hasher.update(&self.screenshot.rgba);
-            format!("{:x}", hasher.finalize())
+
+            // `sha2` 0.11 returns an `Array`, which no longer implements
+            // `LowerHex`, so the digest is hex encoded by hand.
+            let mut hash = String::new();
+
+            for byte in hasher.finalize() {
+                write!(hash, "{byte:02x}").expect("writing to a `String` never fails");
+            }
+
+            hash
         };
 
         if path.exists() {
