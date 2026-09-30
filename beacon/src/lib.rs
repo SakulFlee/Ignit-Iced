@@ -279,6 +279,14 @@ pub fn run() -> impl Stream<Item = Event> {
     })
 }
 
+/// The [`bincode`] configuration used to encode and decode messages.
+///
+/// [`bincode::config::legacy`] is the configuration of bincode 1.x, so
+/// messages keep the same wire format they had before the upgrade.
+fn config() -> impl bincode::config::Config {
+    bincode::config::legacy()
+}
+
 async fn receive(
     stream: &mut net::tcp::OwnedReadHalf,
     buffer: &mut Vec<u8>,
@@ -291,14 +299,16 @@ async fn receive(
 
     let _n = stream.read_exact(&mut buffer[..size]).await?;
 
-    Ok(bincode::deserialize(buffer)?)
+    let (message, _) = bincode::serde::decode_from_slice(&buffer[..size], config())?;
+
+    Ok(message)
 }
 
 async fn send(
     stream: &mut net::tcp::OwnedWriteHalf,
     command: client::Command,
 ) -> Result<(), io::Error> {
-    let bytes = bincode::serialize(&command).expect("Encode input message");
+    let bytes = bincode::serde::encode_to_vec(command, config()).expect("Encode input message");
     let size = bytes.len() as u64;
 
     stream.write_all(&size.to_be_bytes()).await?;

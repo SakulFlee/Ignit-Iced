@@ -1,4 +1,5 @@
 use crate::Error;
+use crate::config;
 use crate::core::theme::palette;
 use crate::core::time::{Duration, SystemTime};
 use crate::span;
@@ -235,7 +236,7 @@ async fn _connect() -> Result<net::TcpStream, io::Error> {
 }
 
 async fn send(stream: &mut net::tcp::OwnedWriteHalf, message: Message) -> Result<(), io::Error> {
-    let bytes = bincode::serialize(&message).expect("Encode input message");
+    let bytes = bincode::serde::encode_to_vec(message, config()).expect("Encode input message");
     let size = bytes.len() as u64;
 
     stream.write_all(&size.to_be_bytes()).await?;
@@ -257,5 +258,7 @@ async fn receive(
 
     let _n = stream.read_exact(&mut buffer[..size]).await?;
 
-    Ok(bincode::deserialize(buffer)?)
+    let (command, _) = bincode::serde::decode_from_slice(&buffer[..size], config())?;
+
+    Ok(command)
 }
