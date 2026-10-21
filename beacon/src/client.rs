@@ -1,11 +1,11 @@
 use crate::Error;
-use crate::config;
 use crate::core::theme::palette;
 use crate::core::time::{Duration, SystemTime};
 use crate::span;
 
 use semver::Version;
 use serde::{Deserialize, Serialize};
+use serde_wincode::{SerdeCompat, wincode};
 use tokio::io::{self, AsyncReadExt, AsyncWriteExt};
 use tokio::net;
 use tokio::sync::{Mutex, mpsc};
@@ -23,7 +23,7 @@ pub struct Client {
     _handle: Arc<thread::JoinHandle<()>>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Message {
     Connected {
         at: SystemTime,
@@ -41,7 +41,7 @@ pub enum Message {
     },
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Event {
     ThemeChanged(palette::Seed),
     SpanStarted(span::Stage),
@@ -108,7 +108,7 @@ enum Action {
     Forward(mpsc::Sender<Command>),
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Command {
     RewindTo { message: usize },
     GoLive,
@@ -236,7 +236,8 @@ async fn _connect() -> Result<net::TcpStream, io::Error> {
 }
 
 async fn send(stream: &mut net::tcp::OwnedWriteHalf, message: Message) -> Result<(), io::Error> {
-    let bytes = bincode::serde::encode_to_vec(message, config()).expect("Encode input message");
+    let bytes = <SerdeCompat<Message> as wincode::Serialize>::serialize(&message)
+        .expect("Encode input message");
     let size = bytes.len() as u64;
 
     stream.write_all(&size.to_be_bytes()).await?;
@@ -258,7 +259,7 @@ async fn receive(
 
     let _n = stream.read_exact(&mut buffer[..size]).await?;
 
-    let (command, _) = bincode::serde::decode_from_slice(&buffer[..size], config())?;
+    let command = <SerdeCompat<Command> as wincode::Deserialize>::deserialize(&buffer[..size])?;
 
     Ok(command)
 }

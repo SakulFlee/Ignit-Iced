@@ -1,15 +1,17 @@
 use std::io;
 
+use wincode::error::ReadError;
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("input/output operation failed: {0}")]
     IOFailed(#[from] io::Error),
     #[error("decoding failed: {0}")]
-    DecodingFailed(bincode::error::DecodeError),
+    DecodingFailed(ReadError),
 }
 
-impl From<bincode::error::DecodeError> for Error {
-    fn from(error: bincode::error::DecodeError) -> Self {
+impl From<ReadError> for Error {
+    fn from(error: ReadError) -> Self {
         Self::DecodingFailed(error)
     }
 }

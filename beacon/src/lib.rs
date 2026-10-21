@@ -16,6 +16,7 @@ use crate::error::Error;
 use crate::span::present;
 
 use futures::{SinkExt, Stream};
+use serde_wincode::{SerdeCompat, wincode};
 use tokio::io::{self, AsyncReadExt, AsyncWriteExt};
 use tokio::net;
 use tokio::sync::mpsc;
@@ -279,14 +280,6 @@ pub fn run() -> impl Stream<Item = Event> {
     })
 }
 
-/// The [`bincode`] configuration used to encode and decode messages.
-///
-/// [`bincode::config::legacy`] is the configuration of bincode 1.x, so
-/// messages keep the same wire format they had before the upgrade.
-fn config() -> impl bincode::config::Config {
-    bincode::config::legacy()
-}
-
 async fn receive(
     stream: &mut net::tcp::OwnedReadHalf,
     buffer: &mut Vec<u8>,
@@ -299,7 +292,8 @@ async fn receive(
 
     let _n = stream.read_exact(&mut buffer[..size]).await?;
 
-    let (message, _) = bincode::serde::decode_from_slice(&buffer[..size], config())?;
+    let message =
+        <SerdeCompat<client::Message> as wincode::Deserialize>::deserialize(&buffer[..size])?;
 
     Ok(message)
 }
@@ -308,7 +302,8 @@ async fn send(
     stream: &mut net::tcp::OwnedWriteHalf,
     command: client::Command,
 ) -> Result<(), io::Error> {
-    let bytes = bincode::serde::encode_to_vec(command, config()).expect("Encode input message");
+    let bytes = <SerdeCompat<client::Command> as wincode::Serialize>::serialize(&command)
+        .expect("Encode input message");
     let size = bytes.len() as u64;
 
     stream.write_all(&size.to_be_bytes()).await?;
@@ -320,4 +315,90 @@ async fn send(
 
 async fn delay() {
     tokio::time::sleep(Duration::from_secs(2)).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::client::{Command, Event, Message};
+    use crate::core::theme::palette;
+    use crate::span;
+    use semver::Version;
+
+    fn serialize<T: serde::Serialize>(value: &T) -> Vec<u8> {
+        <SerdeCompat<T> as wincode::Serialize>::serialize(value).unwrap()
+    }
+
+    fn deserialize<'de, T: serde::Deserialize<'de>>(bytes: &'de [u8]) -> T {
+        <SerdeCompat<T> as wincode::Deserialize>::deserialize(bytes).unwrap()
+    }
+
+    fn roundtrip(message: Message) {
+        let bytes = serialize(&message);
+        let decoded = deserialize::<Message>(&bytes);
+
+        assert_eq!(decoded, message);
+    }
+
+    #[test]
+    fn command_wire_format_matches_bincode_legacy() {
+        let rewind = serialize(&Command::RewindTo { message: 42 });
+
+        assert_eq!(rewind, [0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0]);
+
+        let go_live = serialize(&Command::GoLive);
+
+        assert_eq!(go_live, [1, 0, 0, 0]);
+
+        assert_eq!(
+            deserialize::<Command>(&rewind),
+            Command::RewindTo { message: 42 }
+        );
+    }
+
+    #[test]
+    fn command_roundtrips() {
+        for command in [Command::RewindTo { message: 7 }, Command::GoLive] {
+            let bytes = serialize(&command);
+            let decoded = deserialize::<Command>(&bytes);
+
+            assert_eq!(decoded, command);
+        }
+    }
+
+    #[test]
+    fn message_roundtrips() {
+        roundtrip(Message::Quit {
+            at: SystemTime::now(),
+        });
+
+        roundtrip(Message::Connected {
+            at: SystemTime::now(),
+            name: String::from("iced"),
+            version: Version::new(0, 15, 0),
+            theme: Some(palette::Seed::DARK),
+            can_time_travel: true,
+        });
+
+        for event in [
+            Event::ThemeChanged(palette::Seed::LIGHT),
+            Event::SpanStarted(span::Stage::Update),
+            Event::SpanFinished(
+                span::Stage::Custom(String::from("render")),
+                Duration::from_millis(16),
+            ),
+            Event::MessageLogged {
+                number: 3,
+                message: String::from("hello"),
+            },
+            Event::CommandsSpawned(7),
+            Event::SubscriptionsTracked(4),
+            Event::LayersRendered(5),
+        ] {
+            roundtrip(Message::EventLogged {
+                at: SystemTime::now(),
+                event,
+            });
+        }
+    }
 }
