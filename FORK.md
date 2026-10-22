@@ -6,7 +6,7 @@ consumed as the `Crates/orbital-iced` submodule of
 
 - **Fork point:** `8caf9e44` ("Inline `Instant::now` call in `winit` control
   flow", 2026-09-13) — upstream `master` at the time.
-- **Delta:** 8 commits (6 changes + 2 merges) — `git log upstream/master..master`
+- **Delta:** 9 commits (7 changes + 2 merges) — `git log upstream/master..master`
   after `git remote add upstream https://github.com/iced-rs/iced.git && git fetch upstream master`.
 - **Upstream head:** 110 commits ahead of us as of 2026-09-24
   (`git rev-list --count master..upstream/master`).
@@ -63,6 +63,15 @@ fetches Orbital `main`'s `Cargo.toml`, trims `members` to
 dependency so `iced_winit` resolves for `aarch64-linux-android` — feature
 unification needs a non-target-gated consumer). Then it runs host, Android,
 and iOS `cargo check`.
+
+### `fix/iced-futures-doctest` — enable tokio for `iced_futures` doctests
+
+Orbital merges the fork into the root workspace without the upstream examples,
+so feature unification selects only `iced_futures/thread-pool`. The
+`Subscription` doctest in `futures/src/subscription.rs` imports
+`backend::default::time::every`, which only exists in the `tokio`, `smol`, and
+wasm backends. A self dev-dependency on `iced_futures` with the `tokio` feature
+makes the doctest compile during tests without changing production builds.
 
 ## Branches
 
