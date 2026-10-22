@@ -1,0 +1,14 @@
+[package]
+name = "ci-android-shim"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lints]
+workspace = true
+
+# CI-only: enables winit's Android backend for feature unification when
+# checking `iced_winit` for `aarch64-linux-android`. Target-gated so it
+# contributes nothing on other platforms.
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { workspace = true, features = ["android-native-activity"] }
