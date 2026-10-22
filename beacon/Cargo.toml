@@ -14,7 +14,6 @@ keywords.workspace = true
 iced_core.workspace = true
 iced_core.features = ["serde"]
 
-bincode.workspace = true
 futures.workspace = true
 log.workspace = true
 thiserror.workspace = true
@@ -27,3 +26,6 @@ serde.features = ["derive"]
 
 semver.workspace = true
 semver.features = ["serde"]
+
+serde-wincode.workspace = true
+wincode.workspace = true
