@@ -1,3 +1,22 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "cosmic-text is pinned to a commit on hecrj's experimental `dev` branch rather than the default branch. This fork depends on unreleased APIs from that branch (cosmic_text::SpanPadding, LayoutGlyph::{ascender,descender}), so a digest \"update\" to the default branch is really a backwards downgrade that does not compile.",
+      "matchPackageNames": [
+        "cosmic-text"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "iced_core re-exports SmolStr and iced_winit forwards winit::keyboard::Key straight into it. The Orbital-Winit fork hard-codes smol_str = \"0.2.0\", so bumping the workspace to 0.3 makes the two SmolStr types distinct and iced_winit fails to compile (E0308 at winit/src/conversion.rs). 0.3.x is unbuildable until the winit fork moves to a 0.3 revision.",
+      "matchPackageNames": [
+        "smol_str"
+      ],
+      "allowedVersions": "<0.3.0"
+    }
+  ]
 }

@@ -1,12 +1,13 @@
 # Why this fork exists
 
 **orbital-iced** is a fork of [iced-rs/iced](https://github.com/iced-rs/iced),
-consumed as the `Crates/orbital-iced` submodule of
-[Orbital](https://forgejo.sakul-flee.de/SakulFlee/Orbital).
+consumed by [Orbital](https://forgejo.sakul-flee.de/SakulFlee/Orbital) as a
+Cargo `git` dependency tracking `master`. Orbital does not use a git submodule
+for it.
 
 - **Fork point:** `8caf9e44` ("Inline `Instant::now` call in `winit` control
   flow", 2026-09-13) — upstream `master` at the time.
-- **Delta:** 9 commits (7 changes + 2 merges) — `git log upstream/master..master`
+- **Delta:** a small, linear set of changes — see `git log upstream/master..master`
   after `git remote add upstream https://github.com/iced-rs/iced.git && git fetch upstream master`.
 - **Upstream head:** 110 commits ahead of us as of 2026-09-24
   (`git rev-list --count master..upstream/master`).
@@ -26,13 +27,14 @@ Orbital's workspace is on **wgpu 30** (text rendering matched to it via
 **wgpu 29** (`wgpu = { version = "29", … }` upstream). Renderer internals,
 quads, images, triangles, examples, and benches were moved to the wgpu 30 API.
 
-### `119c76a37` — merge into the Orbital root workspace
+### `119c76a37` — merge into the Orbital root workspace (superseded)
 
-The 133-line `[workspace]` section was removed: this checkout inherits
+The 133-line `[workspace]` section was removed so this checkout inherited
 workspace metadata and dependency versions from Orbital's root `Cargo.toml`
-(it is a path member of the engine workspace). Consequence: **this repo cannot
-be built standalone** — a standalone checkout must scaffold a workspace root
-above itself (see CI below).
+while it was a path member. That made the repo unbuildable standalone and
+required the CI scaffold described below. The workspace section has since been
+restored: this repository now owns its workspace and builds independently, and
+Orbital consumes it as a `git` dependency instead of a submodule.
 
 ### `05f6906d6` (+ merge `7a80cc4a`) — gate `arboard` and `modifier_supplement` on Android
 
@@ -55,19 +57,17 @@ Remove a redundant `::default()` in `wgpu/src/layer.rs` so
 
 ### `cee70d4b1` (+ merge `bfc560fd3`) — Forgejo CI
 
-`.forgejo/workflows/check.yml` shadows upstream's `.github/workflows`. Because
-of the workspace merge, the job scaffolds a workspace root at checkout: it
-fetches Orbital `main`'s `Cargo.toml`, trims `members` to
-`["Crates/orbital-iced", "Crates/ci-shim"]`, and generates the CI-only
-`ci-android-shim` package (target-gated `winit/android-native-activity`
-dependency so `iced_winit` resolves for `aarch64-linux-android` — feature
-unification needs a non-target-gated consumer). Then it runs host, Android,
-and iOS `cargo check`.
+`.forgejo/workflows/check.yml` shadows upstream's `.github/workflows` and now
+runs formatting, clippy, tests, and host/Android/iOS checks against the
+standalone workspace. `ci-android-shim` is a workspace member with a
+target-gated `winit/android-native-activity` dependency so `iced_winit`
+resolves for `aarch64-linux-android` — feature unification needs a
+non-target-gated consumer.
 
 ### `fix/iced-futures-doctest` — enable tokio for `iced_futures` doctests
 
-Orbital merges the fork into the root workspace without the upstream examples,
-so feature unification selects only `iced_futures/thread-pool`. The
+The default workspace members exclude the upstream examples, so feature
+unification selects only `iced_futures/thread-pool`. The
 `Subscription` doctest in `futures/src/subscription.rs` imports
 `backend::default::time::every`, which only exists in the `tokio`, `smol`, and
 wasm backends. A self dev-dependency on `iced_futures` with the `tokio` feature
@@ -75,8 +75,8 @@ makes the doctest compile during tests without changing production builds.
 
 ## Branches
 
-- `master` — default; the living fork. Orbital pins it by submodule SHA
-  (currently `bfc560fd3`).
+- `master` — default; the living fork. Orbital tracks it via the Cargo `git`
+  dependency.
 - `0.1`–`0.14`, `latest`, `feature/*`, … — mirrors of upstream iced branches,
   kept for reference; do not develop against them.
 - `fix/*` — feature branches, merged into `master` when done
@@ -98,14 +98,12 @@ strategies:
          `iced_winit`, so downstream can't fix it); tracked as the mobile
          entries above
    - [ ] clippy fix upstreamed (trivial)
-   - [ ] workspace integration is inherently Orbital-local: un-forking means
-         consuming upstream iced as an external dependency again (drop the
-         submodule/path members from Orbital's workspace, delete `.forgejo`
-         here)
+   - [ ] workspace integration is no longer Orbital-local: this repo owns its
+         standalone workspace and Orbital consumes it as an external `git`
+         dependency (no submodule/path members, and `.forgejo` here stays)
 
-Realistically the workspace integration and the CI scaffold never leave
-Orbital, so the practical exit is strategy 1 (fork = upstream + tiny permanent
-local delta), re-forking fresh from upstream whenever the mobile/wgpu items
-tick.
+Realistically the CI scaffold never leaves Orbital, so the practical exit is
+strategy 1 (fork = upstream + tiny permanent local delta), re-forking fresh
+from upstream whenever the mobile/wgpu items tick.
 
-*Last reviewed: 2026-09-24.*
+*Last reviewed: 2026-10-23.*
