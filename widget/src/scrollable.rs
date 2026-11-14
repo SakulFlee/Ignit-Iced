@@ -551,6 +551,7 @@ where
     ) {
         const AUTOSCROLL_DEADZONE: f32 = 20.0;
         const AUTOSCROLL_SMOOTHNESS: f32 = 1.5;
+        const TOUCH_SCROLL_SLOP: f32 = 10.0;
 
         let state = tree.state.downcast_mut::<State>();
         let bounds = layout.bounds();
@@ -724,8 +725,209 @@ where
                 return;
             }
 
-            if state.last_scrolled.is_none()
-                || !matches!(event, Event::Mouse(mouse::Event::WheelScrolled { .. }))
+            macro_rules! forward_content {
+                ($event:expr, $position:expr) => {{
+                    let translation = state.translation(self.direction, bounds, content_bounds);
+                    let cursor = mouse::Cursor::Available($position + translation);
+                    let had_input_method = shell.input_method().is_enabled();
+
+                    self.content.as_widget_mut().update(
+                        &mut tree.children[0],
+                        $event,
+                        content,
+                        cursor,
+                        renderer,
+                        shell,
+                        &Rectangle {
+                            y: bounds.y + translation.y,
+                            x: bounds.x + translation.x,
+                            ..bounds
+                        },
+                    );
+
+                    if !had_input_method
+                        && let InputMethod::Enabled { cursor, .. } = shell.input_method_mut()
+                    {
+                        *cursor -= translation;
+                    }
+                }};
+            }
+
+            // A finger press inside the scrollable is held back until the
+            // gesture is classified. Forwarding it immediately would let a
+            // button, checkbox, or slider act on a scroll. A tap is replayed
+            // to the content on release; a drag along the scroll axis scrolls
+            // and is never seen by the widget.
+            let mut touch_handled = false;
+
+            if let Event::Touch(touch_event) = event {
+                match touch_event {
+                    touch::Event::FingerPressed { id, position } => {
+                        if state.pending_touch.is_none()
+                            && state.content_touch.is_none()
+                            && !state.scrollers_grabbed()
+                            && !mouse_over_x_scrollbar
+                            && !mouse_over_y_scrollbar
+                        {
+                            state.pending_touch = Some(PendingTouch {
+                                id: *id,
+                                position: *position,
+                            });
+
+                            touch_handled = true;
+                            shell.capture_event();
+                        }
+                    }
+                    touch::Event::FingerMoved { id, position } => {
+                        if state.content_touch == Some(*id) {
+                            // The content owns this gesture; fall through to
+                            // the normal content update below.
+                        } else if let Some(pending) =
+                            state.pending_touch.filter(|pending| pending.id == *id)
+                        {
+                            let raw = *position - pending.position;
+                            let distance = raw.x.abs().max(raw.y.abs());
+                            let vertical = self.direction.vertical().is_some();
+                            let horizontal = self.direction.horizontal().is_some();
+
+                            // A drag that is mostly along the scroll axis
+                            // scrolls; a cross-axis drag belongs to the
+                            // widget (a horizontal slider in a vertical
+                            // scrollable, for instance).
+                            let scrolls = (vertical && horizontal)
+                                || (vertical && raw.y.abs() >= raw.x.abs())
+                                || (horizontal && raw.x.abs() >= raw.y.abs());
+
+                            if distance < TOUCH_SCROLL_SLOP {
+                                touch_handled = true;
+                                shell.capture_event();
+                            } else if scrolls {
+                                state.pending_touch = None;
+                                state.interaction = Interaction::TouchScrolling(*position);
+
+                                state.scroll(
+                                    self.direction.align(pending.position - *position),
+                                    bounds,
+                                    content_bounds,
+                                );
+
+                                let _ = notify_scroll(
+                                    state,
+                                    &self.on_scroll,
+                                    bounds,
+                                    content_bounds,
+                                    shell,
+                                );
+
+                                touch_handled = true;
+                                shell.capture_event();
+                            } else {
+                                state.pending_touch = None;
+                                state.content_touch = Some(*id);
+
+                                // Replay the held press before the move so
+                                // the widget starts dragging from the
+                                // original contact point.
+                                let was_captured = shell.is_event_captured();
+                                forward_content!(
+                                    &Event::Touch(touch::Event::FingerPressed {
+                                        id: pending.id,
+                                        position: pending.position,
+                                    }),
+                                    pending.position
+                                );
+                                let press_captured = shell.is_event_captured();
+                                shell.uncapture_event();
+                                forward_content!(
+                                    &Event::Touch(touch::Event::FingerMoved {
+                                        id: *id,
+                                        position: *position,
+                                    }),
+                                    *position
+                                );
+                                if was_captured || press_captured || shell.is_event_captured() {
+                                    shell.capture_event();
+                                }
+
+                                touch_handled = true;
+                            }
+                        } else if let Interaction::TouchScrolling(last) = state.interaction {
+                            let delta = last - *position;
+
+                            state.scroll(self.direction.align(delta), bounds, content_bounds);
+
+                            state.interaction = Interaction::TouchScrolling(*position);
+
+                            let _ = notify_scroll(
+                                state,
+                                &self.on_scroll,
+                                bounds,
+                                content_bounds,
+                                shell,
+                            );
+
+                            touch_handled = true;
+                            shell.capture_event();
+                        }
+                    }
+                    touch::Event::FingerLifted { id, position } => {
+                        if state.content_touch == Some(*id) {
+                            // The content owns the gesture; the normal path
+                            // below forwards the release.
+                            state.content_touch = None;
+                        } else if let Some(pending) = state
+                            .pending_touch
+                            .take()
+                            .filter(|pending| pending.id == *id)
+                        {
+                            // A tap: replay the press and the release so the
+                            // widget under the finger still activates. The
+                            // press may capture the event, but the release
+                            // must still reach the widget.
+                            let was_captured = shell.is_event_captured();
+                            forward_content!(
+                                &Event::Touch(touch::Event::FingerPressed {
+                                    id: pending.id,
+                                    position: pending.position,
+                                }),
+                                pending.position
+                            );
+                            let press_captured = shell.is_event_captured();
+                            shell.uncapture_event();
+                            forward_content!(
+                                &Event::Touch(touch::Event::FingerLifted {
+                                    id: *id,
+                                    position: *position,
+                                }),
+                                *position
+                            );
+                            if was_captured || press_captured || shell.is_event_captured() {
+                                shell.capture_event();
+                            }
+
+                            touch_handled = true;
+                        } else if matches!(state.interaction, Interaction::TouchScrolling(_)) {
+                            state.interaction = Interaction::None;
+                            touch_handled = true;
+                        }
+                    }
+                    touch::Event::FingerLost { id, .. } => {
+                        if state.content_touch == Some(*id) {
+                            // The content owns the gesture; the normal path
+                            // below forwards the cancellation.
+                            state.content_touch = None;
+                        } else {
+                            state.pending_touch = None;
+                            state.interaction = Interaction::None;
+                            touch_handled = true;
+                        }
+                    }
+                }
+            }
+
+            if !touch_handled
+                && (state.last_scrolled.is_none()
+                    || !matches!(event, Event::Mouse(mouse::Event::WheelScrolled { .. })))
             {
                 let translation = state.translation(self.direction, bounds, content_bounds);
 
@@ -761,7 +963,7 @@ where
                 {
                     *cursor -= translation;
                 }
-            };
+            }
 
             if matches!(
                 event,
@@ -834,52 +1036,6 @@ where
                     shell.capture_event();
                     shell.invalidate_layout();
                     shell.request_redraw();
-                }
-                Event::Touch(event)
-                    if matches!(state.interaction, Interaction::TouchScrolling(_))
-                        || (!mouse_over_y_scrollbar && !mouse_over_x_scrollbar) =>
-                {
-                    match event {
-                        touch::Event::FingerPressed { .. } => {
-                            let Some(position) = cursor_over_scrollable else {
-                                return;
-                            };
-
-                            state.interaction = Interaction::TouchScrolling(position);
-                        }
-                        touch::Event::FingerMoved { .. } => {
-                            let Interaction::TouchScrolling(scroll_box_touched_at) =
-                                state.interaction
-                            else {
-                                return;
-                            };
-
-                            let Some(cursor_position) = cursor.position() else {
-                                return;
-                            };
-
-                            let delta = Vector::new(
-                                scroll_box_touched_at.x - cursor_position.x,
-                                scroll_box_touched_at.y - cursor_position.y,
-                            );
-
-                            state.scroll(self.direction.align(delta), bounds, content_bounds);
-
-                            state.interaction = Interaction::TouchScrolling(cursor_position);
-
-                            // TODO: bubble up touch movements if not consumed.
-                            let _ = notify_scroll(
-                                state,
-                                &self.on_scroll,
-                                bounds,
-                                content_bounds,
-                                shell,
-                            );
-                        }
-                        _ => {}
-                    }
-
-                    shell.capture_event();
                 }
                 Event::Mouse(mouse::Event::CursorMoved { position }) => {
                     if let Interaction::AutoScrolling {
@@ -1502,6 +1658,17 @@ struct State {
     last_scrolled: Option<Instant>,
     is_scrollbar_visible: bool,
     last_status: Option<Status>,
+    /// A touch press held back until we know whether it is a tap or a scroll.
+    pending_touch: Option<PendingTouch>,
+    /// The touch currently owned by the content, e.g. a horizontal slider
+    /// drag inside a vertical scrollable.
+    content_touch: Option<touch::Finger>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct PendingTouch {
+    id: touch::Finger,
+    position: Point,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1528,6 +1695,8 @@ impl Default for State {
             last_scrolled: None,
             is_scrollbar_visible: true,
             last_status: None,
+            pending_touch: None,
+            content_touch: None,
         }
     }
 }

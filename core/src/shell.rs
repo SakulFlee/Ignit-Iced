@@ -97,6 +97,15 @@ impl<'a, Message> Shell<'a, Message> {
         self.event_status = event::Status::Captured;
     }
 
+    /// Clears the captured state of the current event.
+    ///
+    /// A composite widget can use this to deliver a synthesized sequence of
+    /// events (for example, replaying a tap) where one event capturing must
+    /// not suppress the next.
+    pub fn uncapture_event(&mut self) {
+        self.event_status = event::Status::Ignored;
+    }
+
     /// Returns the current [`event::Status`] of the [`Shell`].
     #[must_use]
     pub fn event_status(&self) -> event::Status {
