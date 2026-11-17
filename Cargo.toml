@@ -288,7 +288,7 @@ wgpu = { version = "30.0.0", features = [
   "webgpu",
   "wgsl",
 ] }
-winit = { git = "https://forgejo.sakul-flee.de/SakulFlee/Ignit-Winit.git", branch = "main", default-features = false, features = [
+winit = { package = "ignit-winit", git = "https://forgejo.sakul-flee.de/SakulFlee/Ignit-Winit.git", branch = "main", default-features = false, features = [
   "rwh_06",
 ] }
 
