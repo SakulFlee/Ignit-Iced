@@ -1007,7 +1007,7 @@ name = "counter"
 version = "0.1.0"
 dependencies = [
  "iced",
- "iced_test",
+ "ignit-iced-test",
 ]
 
 [[package]]
@@ -2250,25 +2250,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced_test"
-version = "0.15.0-ignit.1"
-dependencies = [
- "ignit-iced-futures",
- "ignit-iced-program",
- "ignit-iced-renderer",
- "ignit-iced-runtime",
- "ignit-iced-selector",
- "nom",
- "png",
- "sha2",
- "thiserror 2.0.20",
-]
-
-[[package]]
 name = "iced_tester"
 version = "0.15.0-ignit.1"
 dependencies = [
- "iced_test",
+ "ignit-iced-test",
  "ignit-iced-widget",
  "log",
  "rfd",
@@ -2541,6 +2526,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ignit-iced-test"
+version = "0.15.0-ignit.1"
+dependencies = [
+ "ignit-iced-futures",
+ "ignit-iced-program",
+ "ignit-iced-renderer",
+ "ignit-iced-runtime",
+ "ignit-iced-selector",
+ "nom",
+ "png",
+ "sha2",
+ "thiserror 2.0.20",
+]
+
+[[package]]
 name = "ignit-iced-tiny-skia"
 version = "0.15.0-ignit.1"
 dependencies = [
@@ -2579,10 +2579,10 @@ dependencies = [
 name = "ignit-iced-widget"
 version = "0.15.0-ignit.1"
 dependencies = [
- "iced_test",
  "ignit-iced-highlighter",
  "ignit-iced-renderer",
  "ignit-iced-runtime",
+ "ignit-iced-test",
  "ignit-iced-widget",
  "log",
  "num-traits",
@@ -5580,7 +5580,7 @@ name = "styling"
 version = "0.1.0"
 dependencies = [
  "iced",
- "iced_test",
+ "ignit-iced-test",
  "rayon",
 ]
 
@@ -5985,7 +5985,7 @@ version = "0.1.0"
 dependencies = [
  "directories",
  "iced",
- "iced_test",
+ "ignit-iced-test",
  "serde",
  "serde_json",
  "tokio",
