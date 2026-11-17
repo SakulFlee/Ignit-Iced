@@ -1,5 +1,6 @@
 [package]
 name = "iced"
+publish = false
 description = "A cross-platform GUI library inspired by Elm"
 version.workspace = true
 edition.workspace = true
@@ -187,11 +188,11 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.15.0-dev"
+version = "0.15.0-ignit.1"
 authors = ["Héctor Ramón Jiménez <hector@hecrj.dev>"]
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/iced-rs/iced"
+repository = "https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced"
 homepage = "https://iced.rs"
 categories = ["gui"]
 keywords = ["gui", "ui", "graphics", "interface", "widgets"]
@@ -199,24 +200,24 @@ rust-version = "1.93"
 
 [workspace.dependencies]
 # Iced sub-crates
-iced = { version = "0.15.0-dev", path = "." }
-iced_beacon = { version = "0.15.0-dev", path = "beacon" }
-iced_core = { version = "0.15.0-dev", path = "core" }
-iced_debug = { version = "0.15.0-dev", path = "debug" }
-iced_devtools = { version = "0.15.0-dev", path = "devtools" }
-iced_futures = { version = "0.15.0-dev", path = "futures" }
-iced_graphics = { version = "0.15.0-dev", path = "graphics" }
-iced_highlighter = { version = "0.15.0-dev", path = "highlighter" }
-iced_program = { version = "0.15.0-dev", path = "program" }
-iced_renderer = { version = "0.15.0-dev", path = "renderer" }
-iced_runtime = { version = "0.15.0-dev", path = "runtime" }
-iced_selector = { version = "0.15.0-dev", path = "selector" }
-iced_test = { version = "0.15.0-dev", path = "test" }
-iced_tester = { version = "0.15.0-dev", path = "tester" }
-iced_tiny_skia = { version = "0.15.0-dev", path = "tiny_skia", default-features = false }
-iced_wgpu = { version = "0.15.0-dev", path = "wgpu", default-features = false }
-iced_widget = { version = "0.15.0-dev", path = "widget" }
-iced_winit = { version = "0.15.0-dev", path = "winit", default-features = false }
+iced = { version = "0.15.0-ignit.1", path = "." }
+iced_beacon = { package = "ignit-iced-beacon", version = "0.15.0-ignit.1", path = "beacon" }
+iced_core = { package = "ignit-iced-core", version = "0.15.0-ignit.1", path = "core" }
+iced_debug = { package = "ignit-iced-debug", version = "0.15.0-ignit.1", path = "debug" }
+iced_devtools = { version = "0.15.0-ignit.1", path = "devtools" }
+iced_futures = { package = "ignit-iced-futures", version = "0.15.0-ignit.1", path = "futures" }
+iced_graphics = { package = "ignit-iced-graphics", version = "0.15.0-ignit.1", path = "graphics" }
+iced_highlighter = { package = "ignit-iced-highlighter", version = "0.15.0-ignit.1", path = "highlighter" }
+iced_program = { package = "ignit-iced-program", version = "0.15.0-ignit.1", path = "program" }
+iced_renderer = { package = "ignit-iced-renderer", version = "0.15.0-ignit.1", path = "renderer" }
+iced_runtime = { package = "ignit-iced-runtime", version = "0.15.0-ignit.1", path = "runtime" }
+iced_selector = { package = "ignit-iced-selector", version = "0.15.0-ignit.1", path = "selector" }
+iced_test = { version = "0.15.0-ignit.1", path = "test" }
+iced_tester = { version = "0.15.0-ignit.1", path = "tester" }
+iced_tiny_skia = { package = "ignit-iced-tiny-skia", version = "0.15.0-ignit.1", path = "tiny_skia", default-features = false }
+iced_wgpu = { package = "ignit-iced-wgpu", version = "0.15.0-ignit.1", path = "wgpu", default-features = false }
+iced_widget = { package = "ignit-iced-widget", version = "0.15.0-ignit.1", path = "widget" }
+iced_winit = { package = "ignit-iced-winit", version = "0.15.0-ignit.1", path = "winit", default-features = false }
 
 # Third-party deps
 arboard = { version = "3.6", default-features = false }

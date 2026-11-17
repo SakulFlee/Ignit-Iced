@@ -1,6 +1,6 @@
 [package]
-name = "iced_futures"
-description = "Commands, subscriptions, and future executors for iced"
+name = "ignit-iced-futures"
+description = "Commands, subscriptions, and future executors for iced (Ignit fork)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,6 +9,9 @@ repository.workspace = true
 homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
+
+[lib]
+name = "iced_futures"
 
 [lints]
 workspace = true
@@ -39,4 +42,4 @@ wasm-bindgen-futures.workspace = true
 wasmtimer.workspace = true
 
 [dev-dependencies]
-iced_futures = { path = ".", features = ["tokio"] }
+iced_futures = { package = "ignit-iced-futures", path = ".", features = ["tokio"] }

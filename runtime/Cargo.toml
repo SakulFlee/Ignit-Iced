@@ -1,6 +1,6 @@
 [package]
-name = "iced_runtime"
-description = "A renderer-agnostic runtime for iced"
+name = "ignit-iced-runtime"
+description = "A renderer-agnostic runtime for iced (Ignit fork)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,6 +9,9 @@ repository.workspace = true
 homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
+
+[lib]
+name = "iced_runtime"
 
 [features]
 selector = ["dep:iced_selector"]

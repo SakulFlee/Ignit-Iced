@@ -1,6 +1,6 @@
 [package]
-name = "iced_selector"
-description = "A set of abstractions for selecting data from the widget tree"
+name = "ignit-iced-selector"
+description = "A set of abstractions for selecting data from the widget tree (Ignit fork)"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
@@ -10,6 +10,9 @@ homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
 rust-version.workspace = true
+
+[lib]
+name = "iced_selector"
 
 [dependencies]
 iced_core.workspace = true

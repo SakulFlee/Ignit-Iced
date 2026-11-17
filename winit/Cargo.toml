@@ -1,6 +1,6 @@
 [package]
-name = "iced_winit"
-description = "A runtime for iced on top of winit"
+name = "ignit-iced-winit"
+description = "A runtime for iced on top of winit (Ignit fork)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,6 +9,9 @@ repository.workspace = true
 homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
+
+[lib]
+name = "iced_winit"
 
 [lints]
 workspace = true
