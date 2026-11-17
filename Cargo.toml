@@ -224,8 +224,8 @@ bitflags = "2.0"
 bytemuck = { version = "1.0", features = ["derive"] }
 bytes = "1.6"
 cargo-hot = { version = "0.1", package = "cargo-hot-protocol" }
-cosmic-text = { git = "https://github.com/hecrj/cosmic-text.git", rev = "19cca2bd90e73e20614964f06d44240e71e503b3" }
-cryoglyph = { git = "https://github.com/sertonix/cryoglyph.git", rev = "6b341f2ea339abaf86b8add2cff317e7d8607ce9" }
+cosmic-text = { package = "ignit-cosmic-text", version = "0.19.0-ignit.1" }
+cryoglyph = { package = "ignit-cryoglyph", version = "0.1.0-ignit.1" }
 futures = { version = "0.3", default-features = false, features = [
   "std",
   "async-await",
@@ -288,7 +288,7 @@ wgpu = { version = "30.0.0", features = [
   "webgpu",
   "wgsl",
 ] }
-winit = { package = "ignit-winit", git = "https://forgejo.sakul-flee.de/SakulFlee/Ignit-Winit.git", branch = "main", default-features = false, features = [
+winit = { package = "ignit-winit", version = "0.30.8-ignit.1", default-features = false, features = [
   "rwh_06",
 ] }
 
@@ -320,6 +320,4 @@ useless_conversion = "deny"
 [workspace.lints.rustdoc]
 broken_intra_doc_links = "forbid"
 
-[patch.crates-io]
-cosmic-text = { git = "https://github.com/hecrj/cosmic-text.git", rev = "19cca2bd90e73e20614964f06d44240e71e503b3" }
 

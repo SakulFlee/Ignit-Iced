@@ -789,7 +789,7 @@ dependencies = [
 name = "ci-android-shim"
 version = "0.0.0"
 dependencies = [
- "winit",
+ "ignit-winit",
 ]
 
 [[package]]
@@ -1003,29 +1003,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
-name = "cosmic-text"
-version = "0.19.0"
-source = "git+https://github.com/hecrj/cosmic-text.git?rev=19cca2bd90e73e20614964f06d44240e71e503b3#19cca2bd90e73e20614964f06d44240e71e503b3"
-dependencies = [
- "bitflags 2.13.2",
- "fontdb",
- "harfrust",
- "linebender_resource_handle",
- "log",
- "rangemap",
- "rustc-hash 2.1.3",
- "self_cell",
- "skrifa",
- "smol_str 0.3.6",
- "swash",
- "sys-locale",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-script",
- "unicode-segmentation",
-]
-
-[[package]]
 name = "counter"
 version = "0.1.0"
 dependencies = [
@@ -1126,18 +1103,6 @@ name = "crunchy"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
-
-[[package]]
-name = "cryoglyph"
-version = "0.1.0"
-source = "git+https://github.com/sertonix/cryoglyph.git?rev=6b341f2ea339abaf86b8add2cff317e7d8607ce9#6b341f2ea339abaf86b8add2cff317e7d8607ce9"
-dependencies = [
- "cosmic-text",
- "etagere",
- "lru",
- "rustc-hash 2.1.3",
- "wgpu",
-]
 
 [[package]]
 name = "crypto-common"
@@ -1353,8 +1318,9 @@ dependencies = [
 
 [[package]]
 name = "dpi"
-version = "0.1.1"
-source = "git+https://forgejo.sakul-flee.de/SakulFlee/Orbital-Winit.git?branch=main#a926fe1562d5996171fb0e79bb6b79e51f83bc28"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
 name = "dtor"
@@ -2349,10 +2315,10 @@ version = "0.15.0-dev"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
- "cosmic-text",
  "half",
  "iced_core",
  "iced_futures",
+ "ignit-cosmic-text",
  "image",
  "kamadak-exif",
  "log",
@@ -2438,9 +2404,9 @@ name = "iced_tiny_skia"
 version = "0.15.0-dev"
 dependencies = [
  "bytemuck",
- "cosmic-text",
  "iced_debug",
  "iced_graphics",
+ "ignit-cosmic-text",
  "kurbo",
  "log",
  "resvg",
@@ -2455,11 +2421,11 @@ version = "0.15.0-dev"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
- "cryoglyph",
  "futures",
  "guillotiere",
  "iced_debug",
  "iced_graphics",
+ "ignit-cryoglyph",
  "log",
  "lyon",
  "resvg",
@@ -2494,6 +2460,7 @@ dependencies = [
  "iced_debug",
  "iced_program",
  "iced_runtime",
+ "ignit-winit",
  "log",
  "mundy",
  "objc2 0.5.2",
@@ -2503,7 +2470,6 @@ dependencies = [
  "tracing",
  "wasm-bindgen-futures",
  "web-sys",
- "winit",
 ]
 
 [[package]]
@@ -2608,6 +2574,95 @@ checksum = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
+]
+
+[[package]]
+name = "ignit-cosmic-text"
+version = "0.19.0-ignit.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bb78302b83e88639d9a0500332a486b65eb4661853d3e5e0aba0163ca3b9679e"
+dependencies = [
+ "bitflags 2.13.2",
+ "fontdb",
+ "harfrust",
+ "linebender_resource_handle",
+ "log",
+ "rangemap",
+ "rustc-hash 2.1.3",
+ "self_cell",
+ "skrifa",
+ "smol_str 0.3.6",
+ "swash",
+ "sys-locale",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-script",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "ignit-cryoglyph"
+version = "0.1.0-ignit.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "180f92734487bfcdda43fa946e254ee136210c52fe5616ecc8f0dafb4ac5f546"
+dependencies = [
+ "etagere",
+ "ignit-cosmic-text",
+ "lru",
+ "rustc-hash 2.1.3",
+ "wgpu",
+]
+
+[[package]]
+name = "ignit-winit"
+version = "0.30.8-ignit.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f59f01028ec4cdcb7b802dc2ef8e06eb8dcd60c9d0c03ceb00014feb5c53955"
+dependencies = [
+ "ahash",
+ "android-activity",
+ "atomic-waker",
+ "bitflags 2.13.2",
+ "block2 0.5.1",
+ "bytemuck",
+ "calloop",
+ "cfg_aliases",
+ "concurrent-queue",
+ "core-foundation 0.9.4",
+ "core-graphics",
+ "cursor-icon",
+ "dpi",
+ "js-sys",
+ "libc",
+ "memmap2",
+ "ndk",
+ "objc2 0.5.2",
+ "objc2-app-kit 0.2.2",
+ "objc2-foundation 0.2.2",
+ "objc2-ui-kit",
+ "orbclient",
+ "percent-encoding",
+ "pin-project",
+ "raw-window-handle",
+ "redox_syscall 0.4.1",
+ "rustix 0.38.44",
+ "sctk-adwaita",
+ "smithay-client-toolkit",
+ "smol_str 0.2.2",
+ "tracing",
+ "unicode-segmentation",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-plasma",
+ "web-sys",
+ "web-time",
+ "windows-sys 0.52.0",
+ "x11-dl",
+ "x11rb",
+ "xkbcommon-dl",
 ]
 
 [[package]]
@@ -7245,57 +7300,6 @@ name = "windows_x86_64_msvc"
 version = "0.53.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
-
-[[package]]
-name = "winit"
-version = "0.30.8"
-source = "git+https://forgejo.sakul-flee.de/SakulFlee/Orbital-Winit.git?branch=main#a926fe1562d5996171fb0e79bb6b79e51f83bc28"
-dependencies = [
- "ahash",
- "android-activity",
- "atomic-waker",
- "bitflags 2.13.2",
- "block2 0.5.1",
- "bytemuck",
- "calloop",
- "cfg_aliases",
- "concurrent-queue",
- "core-foundation 0.9.4",
- "core-graphics",
- "cursor-icon",
- "dpi",
- "js-sys",
- "libc",
- "memmap2",
- "ndk",
- "objc2 0.5.2",
- "objc2-app-kit 0.2.2",
- "objc2-foundation 0.2.2",
- "objc2-ui-kit",
- "orbclient",
- "percent-encoding",
- "pin-project",
- "raw-window-handle",
- "redox_syscall 0.4.1",
- "rustix 0.38.44",
- "sctk-adwaita",
- "smithay-client-toolkit",
- "smol_str 0.2.2",
- "tracing",
- "unicode-segmentation",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-plasma",
- "web-sys",
- "web-time",
- "windows-sys 0.52.0",
- "x11-dl",
- "x11rb",
- "xkbcommon-dl",
-]
 
 [[package]]
 name = "winnow"
