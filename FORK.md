@@ -1,8 +1,8 @@
 # Why this fork exists
 
-**orbital-iced** is a fork of [iced-rs/iced](https://github.com/iced-rs/iced),
-consumed by [Orbital](https://forgejo.sakul-flee.de/SakulFlee/Orbital) as a
-Cargo `git` dependency tracking `master`. Orbital does not use a git submodule
+**Ignit-Iced** is a fork of [iced-rs/iced](https://github.com/iced-rs/iced),
+consumed by [Ignit](https://forgejo.sakul-flee.de/SakulFlee/Ignit) as a
+Cargo `git` dependency tracking `master`. Ignit does not use a git submodule
 for it.
 
 - **Fork point:** `8caf9e44` ("Inline `Instant::now` call in `winit` control
@@ -12,8 +12,8 @@ for it.
 - **Upstream head:** 110 commits ahead of us as of 2026-09-24
   (`git rev-list --count master..upstream/master`).
 
-We fork because upstream iced does not build inside Orbital's workspace, does
-not match Orbital's wgpu version, and does not compile for mobile targets.
+We fork because upstream iced does not build inside Ignit's workspace, does
+not match Ignit's wgpu version, and does not compile for mobile targets.
 
 This file exists so we don't forget *why* the fork happened and what to check
 before going back.
@@ -22,19 +22,19 @@ before going back.
 
 ### `32ed3d49` — upgrade to wgpu v30
 
-Orbital's workspace is on **wgpu 30** (text rendering matched to it via
+Ignit's workspace is on **wgpu 30** (text rendering matched to it via
 `cryoglyph` from `sertonix/cryoglyph`, branch `wgpu-30`); upstream iced pins
 **wgpu 29** (`wgpu = { version = "29", … }` upstream). Renderer internals,
 quads, images, triangles, examples, and benches were moved to the wgpu 30 API.
 
-### `119c76a37` — merge into the Orbital root workspace (superseded)
+### `119c76a37` — merge into the Ignit root workspace (superseded)
 
 The 133-line `[workspace]` section was removed so this checkout inherited
-workspace metadata and dependency versions from Orbital's root `Cargo.toml`
+workspace metadata and dependency versions from Ignit's root `Cargo.toml`
 while it was a path member. That made the repo unbuildable standalone and
 required the CI scaffold described below. The workspace section has since been
 restored: this repository now owns its workspace and builds independently, and
-Orbital consumes it as a `git` dependency instead of a submodule.
+Ignit consumes it as a `git` dependency instead of a submodule.
 
 ### `05f6906d6` (+ merge `7a80cc4a`) — gate `arboard` and `modifier_supplement` on Android
 
@@ -75,7 +75,7 @@ makes the doctest compile during tests without changing production builds.
 
 ## Branches
 
-- `master` — default; the living fork. Orbital tracks it via the Cargo `git`
+- `master` — default; the living fork. Ignit tracks it via the Cargo `git`
   dependency.
 - `0.1`–`0.14`, `latest`, `feature/*`, … — mirrors of upstream iced branches,
   kept for reference; do not develop against them.
@@ -92,17 +92,17 @@ strategies:
    and being 110 upstream commits behind is still cheap to catch up
    (`git merge upstream/master` as of 2026-09-24).
 2. **Un-fork entirely** once upstream provides everything:
-   - [ ] upstream wgpu ≥ 30 (on 2026-09-24: 29) — or Orbital downgrades
+   - [ ] upstream wgpu ≥ 30 (on 2026-09-24: 29) — or Ignit downgrades
    - [ ] upstream gates `arboard` **and** `modifier_supplement` off Android
          and iOS — this *must* land upstream (the cfg lives inside
          `iced_winit`, so downstream can't fix it); tracked as the mobile
          entries above
    - [ ] clippy fix upstreamed (trivial)
-   - [ ] workspace integration is no longer Orbital-local: this repo owns its
-         standalone workspace and Orbital consumes it as an external `git`
+   - [ ] workspace integration is no longer Ignit-local: this repo owns its
+         standalone workspace and Ignit consumes it as an external `git`
          dependency (no submodule/path members, and `.forgejo` here stays)
 
-Realistically the CI scaffold never leaves Orbital, so the practical exit is
+Realistically the CI scaffold never leaves Ignit, so the practical exit is
 strategy 1 (fork = upstream + tiny permanent local delta), re-forking fresh
 from upstream whenever the mobile/wgpu items tick.
 

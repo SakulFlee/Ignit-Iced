@@ -164,7 +164,7 @@ members = [
 ]
 
 # Keep examples out of default workspace commands; they are development aids,
-# not part of the crates Orbital consumes.
+# not part of the crates Ignit consumes.
 default-members = [
     "beacon",
     "ci-android-shim",
@@ -288,7 +288,7 @@ wgpu = { version = "30.0.0", features = [
   "webgpu",
   "wgsl",
 ] }
-winit = { git = "https://forgejo.sakul-flee.de/SakulFlee/Orbital-Winit.git", branch = "main", default-features = false, features = [
+winit = { git = "https://forgejo.sakul-flee.de/SakulFlee/Ignit-Winit.git", branch = "main", default-features = false, features = [
   "rwh_06",
 ] }
 
