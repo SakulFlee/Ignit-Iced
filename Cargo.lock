@@ -2220,7 +2220,7 @@ dependencies = [
 
 [[package]]
 name = "iced"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "criterion",
  "iced",
@@ -2241,7 +2241,7 @@ dependencies = [
 
 [[package]]
 name = "iced_devtools"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-debug",
  "ignit-iced-program",
@@ -2251,7 +2251,7 @@ dependencies = [
 
 [[package]]
 name = "iced_tester"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-test",
  "ignit-iced-widget",
@@ -2402,7 +2402,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-beacon"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "futures",
  "ignit-iced-core",
@@ -2417,7 +2417,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-core"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "bitflags 2.13.2",
  "bytes",
@@ -2436,7 +2436,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-debug"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "cargo-hot-protocol",
  "ignit-iced-beacon",
@@ -2447,7 +2447,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-futures"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "futures",
  "ignit-iced-core",
@@ -2462,7 +2462,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-graphics"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2481,7 +2481,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-highlighter"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-core",
  "two-face",
@@ -2489,7 +2489,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-program"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-graphics",
  "ignit-iced-runtime",
@@ -2497,7 +2497,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-renderer"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-graphics",
  "ignit-iced-tiny-skia",
@@ -2508,7 +2508,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-runtime"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "bytes",
  "ignit-iced-core",
@@ -2520,14 +2520,14 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-selector"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-core",
 ]
 
 [[package]]
 name = "ignit-iced-test"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-futures",
  "ignit-iced-program",
@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-tiny-skia"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "bytemuck",
  "ignit-cosmic-text",
@@ -2558,7 +2558,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-wgpu"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2577,7 +2577,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-widget"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "ignit-iced-highlighter",
  "ignit-iced-renderer",
@@ -2595,7 +2595,7 @@ dependencies = [
 
 [[package]]
 name = "ignit-iced-winit"
-version = "0.15.0-ignit.1"
+version = "0.15.0-ignit.2"
 dependencies = [
  "arboard",
  "ignit-iced-debug",
