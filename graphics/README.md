@@ -1,9 +1,10 @@
 # ignit-iced-graphics
 
-A bunch of backend-agnostic types that can be leveraged to build a renderer for iced (Ignit fork)
+A bunch of backend-agnostic types that can be leveraged to build a renderer for iced (Ignit fork).
 
-Part of the [Ignit-Iced](https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced) fork,
-consumed by the [Ignit](https://forgejo.sakul-flee.de/SakulFlee/Ignit) engine.
+Part of the [Ignit](https://crates.io/crates/ignit) engine & framework.
 The library name remains `iced_graphics`.
 
-Licensed under MIT.
+[Ignit-Iced repository](https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced) | [GitHub mirror](https://github.com/SakulFlee/Ignit)
+
+Licensed under [MIT](https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced/src/branch/master/LICENSE).

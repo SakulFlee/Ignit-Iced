@@ -1,3 +1,7 @@
+> **Ignit fork:** published as `ignit-iced-core`; the library name remains `iced_core`.
+> Part of the [Ignit](https://crates.io/crates/ignit) engine & framework.
+> [Ignit-Iced repository](https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced) | [GitHub mirror](https://github.com/SakulFlee/Ignit) | [MIT license](https://forgejo.sakul-flee.de/SakulFlee/Ignit-Iced/src/branch/master/LICENSE)
+
 # `iced_core`
 [![Documentation](https://docs.rs/iced_core/badge.svg)][documentation]
 [![Crates.io](https://img.shields.io/crates/v/iced_core.svg)](https://crates.io/crates/iced_core)
