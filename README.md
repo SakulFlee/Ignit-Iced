@@ -1,3 +1,7 @@
+> [!WARNING]
+> This fork has been **ARCHIVED** and is no longer maintained or updated, as Ignit versions 1.7 and later replaced Iced with a custom made UI system instead!
+> For it's replacement, check the [ui crate](https://gitlab.com/ignit-gfx/Ignit/-/tree/main/Crates/ui).
+
 <div align="center">
 
 <img src="docs/logo.svg" width="140px" />
